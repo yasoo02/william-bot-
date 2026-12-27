@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تنصيب Crystal Lost Bot</title>
+<style>
+  :root {
+    --bg: #0b1020;
+    --card: #131a2e;
+    --line: #22304f;
+    --text: #e8edf8;
+    --muted: #9aa6c2;
+    --accent: #c9a45c;
+    --accent-2: #3ccfb4;
+    --ok: #3ccf7a;
+    --err: #ff6b6b;
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --bg: #f4f6fb; --card: #ffffff; --line: #dde3f0;
+      --text: #1a2140; --muted: #5b6785; --accent: #9a7523; --accent-2: #14806c;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0b1020; --card: #131a2e; --line: #22304f;
+    --text: #e8edf8; --muted: #9aa6c2; --accent: #c9a45c; --accent-2: #3ccfb4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; background: var(--bg); color: var(--text);
+    font-family: "Segoe UI", Tahoma, "Noto Naskh Arabic", system-ui, sans-serif;
+    display: flex; flex-direction: column; align-items: center; padding: 32px 16px;
+  }
+  .wrap { width: 100%; max-width: 520px; }
+  header { text-align: center; margin-bottom: 24px; }
+  header h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: .5px; }
+  header p { margin: 0; color: var(--muted); font-size: 15px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    padding: 22px; margin-bottom: 16px;
+  }
+  label { display: block; font-weight: 600; margin-bottom: 8px; }
+  input[type="tel"] {
+    width: 100%; padding: 14px; font-size: 18px; direction: ltr; text-align: left;
+    border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--text);
+  }
+  input[type="tel"]:focus { outline: 2px solid var(--accent-2); border-color: transparent; }
+  .hint { color: var(--muted); font-size: 13px; margin: 8px 0 0; }
+  .consent {
+    display: flex; gap: 10px; align-items: flex-start; margin: 16px 0; font-size: 14px; line-height: 1.7;
+  }
+  .consent input { margin-top: 5px; width: 18px; height: 18px; flex: 0 0 auto; }
+  ul.points { margin: 0 0 14px; padding-inline-start: 20px; color: var(--muted); font-size: 13.5px; line-height: 1.9; }
+  button {
+    width: 100%; padding: 14px; border: 0; border-radius: 10px; cursor: pointer;
+    font-size: 16px; font-weight: 700; color: #0b1020;
+    background: linear-gradient(120deg, var(--accent), var(--accent-2));
+  }
+  button:disabled { opacity: .55; cursor: not-allowed; }
+  button.ghost {
+    background: transparent; color: var(--err); border: 1px solid var(--err); margin-top: 10px;
+  }
+  .msg { min-height: 22px; margin: 12px 0 0; font-size: 14px; text-align: center; }
+  .msg.err { color: var(--err); }
+  .msg.ok { color: var(--ok); }
+  .code-box { text-align: center; padding: 8px 0 4px; }
+  .code {
+    font-size: 40px; font-weight: 800; letter-spacing: 6px; direction: ltr;
+    font-family: ui-monospace, Menlo, Consolas, monospace; color: var(--accent);
+    background: var(--bg); border: 1px dashed var(--accent); border-radius: 12px; padding: 14px 10px;
+    user-select: all;
+  }
+  ol.steps { padding-inline-start: 20px; line-height: 2; font-size: 15px; margin: 16px 0 0; }
+  .hidden { display: none !important; }
+  footer { margin-top: 28px; color: var(--muted); font-size: 13px; text-align: center; }
+  footer strong { color: var(--accent); }
+  @media (max-width: 380px) { .code { font-size: 32px; letter-spacing: 4px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🔮 Crystal Lost Bot</h1>
+    <p>اربط رقم واتساب بتاعك واشتغل البوت عليه في دقيقة</p>
+  </header>
+
+  <!-- الخطوة 1: إدخال الرقم -->
+  <section class="card" id="step-phone">
+    <form id="link-form" novalidate>
+      <label for="phone">رقم الواتساب (مع كود الدولة، بدون +)</label>
+      <input id="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="2189XXXXXXXX" required>
+      <p class="hint">مثال: 20 لمصر، 218 لليبيا، 966 للسعودية</p>
+
+      <div class="consent">
+        <input id="consent" type="checkbox">
+        <label for="consent" style="font-weight:400;margin:0">
+          قريت الشروط اللي تحت وموافق عليها، والرقم ده رقمي أنا.
+        </label>
+      </div>
+      <ul class="points">
+        <li>البوت بيشتغل على رقمك: هيقرأ رسايلك ويرد عليها، ويتحكم في المجموعات اللي انت فيها.</li>
+        <li>جلسة الربط بتتخزن على السيرفر عشان البوت يفضل شغال. متربطش إلا رقمك انت.</li>
+        <li>البوت مش تطبيق رسمي من واتساب، وممكن الحساب يتحظر لو الاستخدام مخالف لشروطهم (زي الرسايل الجماعية والـ spam).</li>
+        <li>تقدر تفصل البوت ومسح بياناته في أي وقت من الزرار تحت.</li>
+      </ul>
+
+      <button id="btn-get" type="submit">احصل على كود الربط</button>
+      <div id="msg" class="msg" role="status"></div>
+    </form>
+  </section>
+
+  <!-- الخطوة 2: كود الربط -->
+  <section class="card hidden" id="step-code">
+    <div class="code-box">
+      <div id="code" class="code">--------</div>
+      <button class="ghost" id="btn-copy" type="button" style="width:auto;padding:8px 16px;margin-top:12px;color:var(--accent);border-color:var(--accent);">نسخ الكود</button>
+    </div>
+    <ol class="steps">
+      <li>افتح واتساب على تليفونك.</li>
+      <li>روح لـ <strong>الإعدادات ← الأجهزة المرتبطة</strong> (أو الثلاث نقط ← الأجهزة المرتبطة).</li>
+      <li>اختار <strong>ربط جهاز</strong>، وبعدين <strong>الربط برقم الهاتف بدلاً من ذلك</strong>.</li>
+      <li>اكتب الكود اللي فوق.</li>
+    </ol>
+    <div id="status" class="msg" role="status">في انتظار الربط...</div>
+    <button class="ghost" id="btn-unlink" type="button">فصل البوت ومسح بياناته</button>
+  </section>
+</div>
+
+<footer>
+  حقوق البوت: <strong>William Moriarty</strong><br>
+  <span>Crystal Lost Bot</span>
+</footer>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const KEY = 'crystal-bot-link';
+  let pollTimer = null;
+
+  // تخزين اختياري بس عشان الصفحة تفتكر الرقم لو اتقفلت (مش ضروري للشغل)
+  const saved = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { return null; } };
+  const persist = (v) => { try { v ? localStorage.setItem(KEY, JSON.stringify(v)) : localStorage.removeItem(KEY); } catch {} };
+
+  const setMsg = (el, text, cls = '') => { el.textContent = text; el.className = 'msg ' + cls; };
+  const fmtCode = (c) => (c.length === 8 ? c.slice(0, 4) + '-' + c.slice(4) : c);
+
+  async function api(url, opts = {}) {
+    const res = await fetch(url, opts);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'حصل خطأ، حاول تاني.');
+    return data;
+  }
+
+  function showCode(code) {
+    $('code').textContent = fmtCode(code);
+    $('step-code').classList.remove('hidden');
+  }
+
+  function stopPolling() { clearInterval(pollTimer); pollTimer = null; }
+
+  function startPolling() {
+    stopPolling();
+    pollTimer = setInterval(checkStatus, 3000);
+    checkStatus();
+  }
+
+  async function checkStatus() {
+    const s = saved();
+    if (!s) return stopPolling();
+    try {
+      const d = await api(`/api/status/${s.phone}`, { headers: { 'x-instance-token': s.token } });
+      if (d.status === 'connected' || d.status === 'linked') {
+        stopPolling();
+        setMsg($('status'), '✅ البوت اتربط برقمك بنجاح!', 'ok');
+      } else if (d.status === 'waiting' && d.code) {
+        showCode(d.code);
+        setMsg($('status'), 'في انتظار الربط...');
+      } else if (d.status === 'none' || d.status === 'stopped') {
+        stopPolling();
+        setMsg($('status'), 'الجلسة اتقفلت. ابدأ من جديد بالرقم.', 'err');
+      }
+    } catch (err) {
+      setMsg($('status'), err.message, 'err');
+      stopPolling();
+    }
+  }
+
+  $('link-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const msg = $('msg');
+    const btn = $('btn-get');
+    const phone = $('phone').value.replace(/\D/g, '').replace(/^00/, '');
+
+    if (!/^\d{8,15}$/.test(phone)) return setMsg(msg, 'اكتب الرقم كامل بكود الدولة بدون + ولا مسافات.', 'err');
+    if (!$('consent').checked) return setMsg(msg, 'لازم توافق على الشروط الأول.', 'err');
+
+    btn.disabled = true;
+    setMsg(msg, 'جاري تجهيز البوت وجلب الكود... (ممكن ياخد لحد دقيقة)');
+    try {
+      const s = saved();
+      const token = s && s.phone === phone ? s.token : undefined;
+      const data = await api('/api/link', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ phone, consent: true, token }),
+      });
+      if (data.token) persist({ phone, token: data.token });
+      setMsg(msg, '');
+      showCode(data.code);
+      $('step-phone').classList.add('hidden');
+      $('status').textContent = 'في انتظار الربط...';
+      startPolling();
+    } catch (err) {
+      setMsg(msg, err.message, 'err');
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  $('btn-copy').addEventListener('click', async () => {
+    const txt = $('code').textContent;
+    try { await navigator.clipboard.writeText(txt); $('btn-copy').textContent = 'اتنسخ ✓'; }
+    catch { $('btn-copy').textContent = 'انسخه يدوياً'; }
+    setTimeout(() => ($('btn-copy').textContent = 'نسخ الكود'), 2000);
+  });
+
+  $('btn-unlink').addEventListener('click', async () => {
+    const s = saved();
+    if (!s) return;
+    if (!confirm('هيتم مسح جلسة البوت من السيرفر. متأكد؟')) return;
+    try {
+      await api(`/api/instance/${s.phone}`, { method: 'DELETE', headers: { 'x-instance-token': s.token } });
+    } catch (err) {
+      return setMsg($('status'), err.message, 'err');
+    }
+    stopPolling();
+    persist(null);
+    alert('تم فصل البوت ومسح بياناته من السيرفر.\nعشان تفصله من واتساب كمان: الإعدادات ← الأجهزة المرتبطة ← اختار الجهاز ← تسجيل الخروج.');
+    location.reload();
+  });
+
+  // لو فيه جلسة محفوظة في المتصفح، نكمّل متابعتها
+  const s = saved();
+  if (s && s.phone && s.token) {
+    $('step-phone').classList.add('hidden');
+    $('step-code').classList.remove('hidden');
+    startPolling();
+  }
+})();
+</script>
+</body>
+</html>
